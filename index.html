@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТаджикТур — Путеводитель по Таджикистану</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-content">
+    <div class="loader-emblem">🏔️</div>
+    <div class="loader-text">TAJIKISTAN</div>
+    <div class="loader-sub">Загрузка карты...</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="header-logo">
+    <span class="logo-icon">🏔️</span>
+    <span class="logo-text">ТаджикТур</span>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="showSection('map')">🗺️ <span data-i18n="nav_map">Карта</span></button>
+    <button class="nav-btn" onclick="showSection('chat')">🤖 <span data-i18n="nav_ai">AI Гид</span></button>
+    <button class="nav-btn" onclick="showSection('route')">🧭 <span data-i18n="nav_route">Маршрут</span></button>
+    <button class="nav-btn" onclick="showSection('search')">🔍 <span data-i18n="nav_search">Поиск</span></button>
+  </nav>
+  <button class="settings-btn" onclick="toggleSettings()">⚙️</button>
+</header>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel" class="settings-panel hidden">
+  <div class="settings-header">
+    <span data-i18n="settings_title">⚙️ Настройки</span>
+    <button onclick="toggleSettings()">✕</button>
+  </div>
+  <div class="settings-body">
+    <div class="setting-group">
+      <label data-i18n="settings_lang">🌐 Язык / Language</label>
+      <select id="lang-select" onchange="changeLanguage(this.value)">
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="tg">🇹🇯 Тоҷикӣ</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="fa">🇮🇷 فارسی</option>
+        <option value="ur">🇵🇰 اردو</option>
+      </select>
+    </div>
+    <div class="setting-group">
+      <label data-i18n="settings_theme">🎨 Тема</label>
+      <select onchange="changeTheme(this.value)">
+        <option value="dark">🌙 Тёмная</option>
+        <option value="light">☀️ Светлая</option>
+        <option value="gold">✨ Золотая</option>
+      </select>
+    </div>
+    <div class="setting-group">
+      <button class="geo-btn" onclick="getUserLocation()">
+        📍 <span data-i18n="settings_geo">Моя геолокация</span>
+      </button>
+    </div>
+    <div class="setting-group">
+      <label data-i18n="settings_nearby">🔍 Найти рядом:</label>
+      <div class="nearby-btns">
+        <button onclick="findNearby('hotel')" class="nearby-tag">🏨 <span data-i18n="nearby_hotel">Отели</span></button>
+        <button onclick="findNearby('restaurant')" class="nearby-tag">🍽️ <span data-i18n="nearby_rest">Рестораны</span></button>
+        <button onclick="findNearby('store')" class="nearby-tag">🛍️ <span data-i18n="nearby_shop">Магазины</span></button>
+        <button onclick="findNearby('school')" class="nearby-tag">🏫 <span data-i18n="nearby_school">Школы</span></button>
+        <button onclick="findNearby('hospital')" class="nearby-tag">🏥 <span data-i18n="nearby_hosp">Больницы</span></button>
+        <button onclick="findNearby('park')" class="nearby-tag">🌳 <span data-i18n="nearby_park">Парки</span></button>
+      </div>
+    </div>
+    <div id="geo-status" class="geo-status"></div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div id="filter-bar" class="filter-bar">
+  <button class="filter-chip active" onclick="filterMap('all')" data-i18n="filter_all">Всё</button>
+  <button class="filter-chip" onclick="filterMap('restaurant')">🍽️ <span data-i18n="filter_rest">Рестораны</span></button>
+  <button class="filter-chip" onclick="filterMap('hotel')">🏨 <span data-i18n="filter_hotel">Отели</span></button>
+  <button class="filter-chip" onclick="filterMap('market')">🛒 <span data-i18n="filter_market">Магазины</span></button>
+  <button class="filter-chip" onclick="filterMap('park')">🌳 <span data-i18n="filter_park">Парки</span></button>
+  <button class="filter-chip" onclick="filterMap('sight')">🏛️ <span data-i18n="filter_sight">Достопримечательности</span></button>
+  <button class="filter-chip" onclick="filterMap('hospital')">🏥 <span data-i18n="filter_hosp">Медицина</span></button>
+</div>
+
+<!-- MAIN SECTIONS -->
+<main>
+  <!-- MAP SECTION -->
+  <section id="section-map" class="section active">
+    <div id="map"></div>
+    <!-- 3D City overlay -->
+    <div class="map-overlay-badge">
+      <span class="pulse-dot"></span>
+      <span data-i18n="map_live">ОНЛАЙН</span>
+    </div>
+  </section>
+
+  <!-- AI CHAT SECTION -->
+  <section id="section-chat" class="section">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <h2 data-i18n="chat_title">AI Гид Таджикистана</h2>
+          <p data-i18n="chat_sub">Спросите меня о любом месте, ресторане или маршруте!</p>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai-msg">
+          <div class="msg-avatar">🤖</div>
+          <div class="msg-bubble" data-i18n="chat_welcome">Привет! Я ваш AI гид по Таджикистану 🏔️ Могу порекомендовать рестораны, отели, достопримечательности и маршруты. Что вас интересует?</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <div class="quick-questions">
+          <button onclick="sendQuick('Лучшие рестораны Душанбе')" class="quick-btn">🍽️ Рестораны</button>
+          <button onclick="sendQuick('Дешёвые отели в Душанбе')" class="quick-btn">🏨 Отели</button>
+          <button onclick="sendQuick('Что посмотреть в Таджикистане туристу')" class="quick-btn">🏔️ Достопримечат.</button>
+          <button onclick="sendQuick('Советы для путешествия по Таджикистану')" class="quick-btn">💡 Советы</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Напишите вопрос..." onkeydown="if(event.key==='Enter')sendMessage()">
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUTE SECTION -->
+  <section id="section-route" class="section">
+    <div class="route-container">
+      <h2 data-i18n="route_title">🧭 Построить Маршрут</h2>
+      <div class="route-form">
+        <div class="route-input-group">
+          <label>🟢 <span data-i18n="route_from">Откуда</span></label>
+          <input type="text" id="route-from" placeholder="Начальная точка..." />
+          <button onclick="useMyLocation()" class="use-loc-btn">📍</button>
+        </div>
+        <div class="route-input-group">
+          <label>🔴 <span data-i18n="route_to">Куда</span></label>
+          <input type="text" id="route-to" placeholder="Конечная точка..." />
+        </div>
+        <div class="transport-modes">
+          <button class="mode-btn active" onclick="selectMode('WALKING', this)">🚶 <span data-i18n="mode_walk">Пешком</span></button>
+          <button class="mode-btn" onclick="selectMode('DRIVING', this)">🚗 <span data-i18n="mode_car">Машина</span></button>
+          <button class="mode-btn" onclick="selectMode('BICYCLING', this)">🚲 <span data-i18n="mode_bike">Велосипед</span></button>
+          <button class="mode-btn" onclick="selectMode('TRANSIT', this)">🚌 <span data-i18n="mode_bus">Транспорт</span></button>
+        </div>
+        <button class="route-btn" onclick="buildRoute()" data-i18n="route_build">🗺️ Построить маршрут</button>
+      </div>
+      <div id="route-map" style="height:400px;border-radius:16px;margin-top:20px;"></div>
+      <div id="route-info" class="route-info"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH SECTION -->
+  <section id="section-search" class="section">
+    <div class="search-container">
+      <h2 data-i18n="search_title">🔍 Поиск мест</h2>
+      <div class="search-bar-big">
+        <input type="text" id="search-input" placeholder="Поиск ресторанов, отелей, достопримечательностей..." oninput="liveSearch(this.value)">
+        <button onclick="doSearch()" class="search-go">🔍</button>
+      </div>
+      <div class="search-categories">
+        <button onclick="searchCategory('ресторан Душанбе')" class="cat-btn">🍽️ Рестораны</button>
+        <button onclick="searchCategory('отель Душанбе')" class="cat-btn">🏨 Отели</button>
+        <button onclick="searchCategory('парк Душанбе')" class="cat-btn">🌳 Парки</button>
+        <button onclick="searchCategory('магазин одежды Душанбе')" class="cat-btn">👗 Одежда</button>
+        <button onclick="searchCategory('супермаркет Душанбе')" class="cat-btn">🛒 Супермаркеты</button>
+        <button onclick="searchCategory('банк Душанбе')" class="cat-btn">🏦 Банки</button>
+        <button onclick="searchCategory('достопримечательности Душанбе')" class="cat-btn">🏛️ Памятники</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </section>
+</main>
+
+<!-- PLACE MODAL -->
+<div id="place-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeModal()"></div>
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+<script>
+  // Google Maps callback
+  function initMap() {
+    window.mapReady = true;
+    if (window.initTajikMap) initTajikMap();
+  }
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDx3R6YwYrdCP-KDIUFUcsC1vb7FhqBzQQ&libraries=places,directions&callback=initMap&language=ru"></script>
+</body>
+</html>
